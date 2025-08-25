@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Document</title>
+</head>
+<body>
+    <main>
+        <div class="dashboard-div">
+            <h1>Welcome {{ current_user.username }} !</h1>
+            <div>
+                <a href="{{ url_for('add') }}" id="add-btn">Add</a>
+                <a href="{{ url_for('logout') }}" id="logout-btn">Logout</a>
+            </div>
+        </div>
+        <form method="post">
+            <input type="text" name="search" id="search" placeholder="Search...">
+            <button type="submit">Submit</button>
+        </form>
+        {% if not books %}
+            {% if request.form.get('search') %}
+                <p>Couldn't find "{{request.form.get('search')}}"</p>
+            {% else %}
+                <p>No books in the library yet</p>
+            {% endif %}
+        {% else %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                        <tr>
+                            <td>{{ book.title }}</td>
+                            <td>{{ book.author }}</td>
+                            <td>
+                                <a href="{{ url_for('toggle_status',id = book.id) }}">{{ book.status }}</a>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('update',id = book.id) }}">Update</a>
+                                <a href="#dialog-box" id="delete-btn" onclick="confirmDeletion(`{{ url_for('delete',id = book.id) }}`)">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul>
+                    {% for category,message in messages %}
+                        <li>[{{ category }}]-{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+        <div id="dialog-box">
+            <span id="close">&times;</span>
+            <div>
+                <h3>Are you sure you want to delete?</h3>
+                <a href="" id="cancel-btn">Cancel</a>
+                <a href="" id="confirm-delete-btn">Delete</a>
+            </div>
+        </div>
+    </main>
+    <script src="{{ url_for('static',filename = 'script.js') }}"></script>
+</body>
+</html>
